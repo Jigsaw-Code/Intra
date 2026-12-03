@@ -16,7 +16,6 @@ limitations under the License.
 package app.intra.ui.settings;
 
 import android.annotation.SuppressLint;
-import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
@@ -34,6 +33,7 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.DialogFragment;
 import app.intra.R;
 import app.intra.sys.firebase.AnalyticsWrapper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import app.intra.sys.PersistentState;
 
 /**
@@ -143,7 +143,7 @@ public class ServerApprovalDialogFragment extends DialogFragment {
 
   @Override
   public @NonNull Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
-    AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
+    MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(requireActivity());
 
     final int index = getIndex();
     final String name = getResources().getStringArray(R.array.names)[index];

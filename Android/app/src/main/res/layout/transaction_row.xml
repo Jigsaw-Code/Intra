@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
@@ -8,9 +9,15 @@
     android:layout_marginLeft="@dimen/activity_horizontal_margin"
     android:layout_marginRight="@dimen/activity_horizontal_margin"
     android:layout_marginBottom="1dp"
+    style="?attr/materialCardViewFilledStyle"
+    app:cardBackgroundColor="@color/floating"
+    app:cardCornerRadius="12dp">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:animateLayoutChanges="true"
-    android:orientation="vertical"
-    android:background="@color/floating">
+    android:orientation="vertical">
 
   <LinearLayout
       android:layout_width="match_parent"
@@ -29,7 +36,7 @@
             android:minWidth="40dp"
             android:singleLine="true"
             android:textAlignment="center"
-            android:textAppearance="@style/TextAppearance.AppCompat.Headline"
+            android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textSize="30sp"
             tools:text="🇩🇪" />
 
@@ -294,3 +301,4 @@
         tools:text="US (192.0.2.1)"/>
   </androidx.constraintlayout.widget.ConstraintLayout>
 </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

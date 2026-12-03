@@ -12,7 +12,7 @@
             android:layout_marginStart="16dp"
             android:layout_marginLeft="16dp"
             android:text="@string/system_details"
-            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"/>
 
@@ -23,23 +23,28 @@
             android:visibility="gone"
             tools:visibility="visible">
 
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
                 android:id="@+id/lifetime_queries_box"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
                 android:layout_marginTop="32dp"
                 android:layout_marginStart="16dp"
                 android:layout_marginLeft="16dp"
                 android:layout_marginEnd="2dp"
                 android:layout_marginRight="2dp"
                 android:layout_marginBottom="2dp"
-                android:orientation="vertical"
-                android:background="@color/floating"
                 app:layout_constraintEnd_toStartOf="@+id/qpm_box"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toTopOf="@id/protocol_box">
+                app:layout_constraintBottom_toTopOf="@id/protocol_box"
+                style="?attr/materialCardViewFilledStyle"
+                app:cardBackgroundColor="@color/floating">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="16dp"
+                android:orientation="vertical">
 
             <ImageView
                     android:layout_width="wrap_content"
@@ -53,7 +58,7 @@
                     android:id="@+id/numRequests"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Large"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                     tools:text="10,000"/>
 
             <TextView
@@ -61,25 +66,31 @@
                     android:layout_height="wrap_content"
                     android:minLines="2"
                     android:text="@string/num_requests"/>
-        </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
                 android:id="@+id/qpm_box"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
                 android:layout_marginTop="32dp"
                 android:layout_marginStart="2dp"
                 android:layout_marginLeft="2dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginRight="16dp"
                 android:layout_marginBottom="2dp"
-                android:orientation="vertical"
-                android:background="@color/floating"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/lifetime_queries_box"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toTopOf="@id/server_box">
+                app:layout_constraintBottom_toTopOf="@id/server_box"
+                style="?attr/materialCardViewFilledStyle"
+                app:cardBackgroundColor="@color/floating">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="16dp"
+                android:orientation="vertical">
 
             <ImageView
                     android:layout_width="wrap_content"
@@ -93,7 +104,7 @@
                     android:id="@+id/qpm"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Large"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                     app:layout_constraintStart_toEndOf="@+id/numRequests"
                     tools:text="75"/>
 
@@ -102,25 +113,31 @@
                     android:layout_height="wrap_content"
                     android:minLines="2"
                     android:text="@string/queries_per_minute"/>
-        </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- TODO: Add a constraint.Barrier here once ConstraintLayout-1.1.0 is stable. -->
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
                 android:id="@+id/protocol_box"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
                 android:layout_marginTop="2dp"
                 android:layout_marginStart="16dp"
                 android:layout_marginLeft="16dp"
                 android:layout_marginEnd="2dp"
                 android:layout_marginRight="2dp"
-                android:orientation="vertical"
-                android:background="@color/floating"
                 app:layout_constraintEnd_toStartOf="@+id/server_box"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/lifetime_queries_box"
-                app:layout_constraintBottom_toBottomOf="parent">
+                app:layout_constraintBottom_toBottomOf="parent"
+                style="?attr/materialCardViewFilledStyle"
+                app:cardBackgroundColor="@color/floating">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="16dp"
+                android:orientation="vertical">
 
             <ImageView
                     android:layout_width="wrap_content"
@@ -135,31 +152,37 @@
                     android:layout_height="wrap_content"
                     android:text="https"
                     tools:ignore="HardcodedText"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Large"/>
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"/>
 
             <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minLines="2"
                     android:text="@string/transport_label"/>
-        </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
                 android:id="@+id/server_box"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
                 android:layout_marginTop="2dp"
                 android:layout_marginStart="2dp"
                 android:layout_marginLeft="2dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginRight="16dp"
-                android:orientation="vertical"
-                android:background="@color/floating"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/protocol_box"
                 app:layout_constraintTop_toBottomOf="@+id/qpm_box"
-                app:layout_constraintBottom_toBottomOf="parent">
+                app:layout_constraintBottom_toBottomOf="parent"
+                style="?attr/materialCardViewFilledStyle"
+                app:cardBackgroundColor="@color/floating">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="16dp"
+                android:orientation="vertical">
 
             <ImageView
                     android:layout_width="wrap_content"
@@ -187,7 +210,7 @@
                         android:focusable="false"
                         android:text="dns.google.com"
                         tools:ignore="HardcodedText"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Large"/>
+                        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"/>
 
             </LinearLayout>
 
@@ -196,7 +219,8 @@
                     android:layout_height="wrap_content"
                     android:minLines="2"
                     android:text="@string/server_label"/>
-        </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -204,22 +228,27 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
                 android:id="@+id/default_protocol_box"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
                 android:layout_marginEnd="2dp"
                 android:layout_marginRight="2dp"
                 android:layout_marginStart="16dp"
                 android:layout_marginLeft="16dp"
                 android:layout_marginTop="32dp"
-                android:orientation="vertical"
-                android:background="@color/floating"
                 app:layout_constraintEnd_toStartOf="@+id/default_server_box"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent">
+                app:layout_constraintBottom_toBottomOf="parent"
+                style="?attr/materialCardViewFilledStyle"
+                app:cardBackgroundColor="@color/floating">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="16dp"
+                android:orientation="vertical">
 
             <ImageView
                     android:id="@+id/default_protocol_icon"
@@ -235,31 +264,37 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     tools:text="@string/insecure_transport"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Large"/>
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"/>
 
             <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minLines="2"
                     android:text="@string/default_transport_label"/>
-        </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
                 android:id="@+id/default_server_box"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:padding="16dp"
                 android:layout_marginTop="32dp"
                 android:layout_marginStart="2dp"
                 android:layout_marginLeft="2dp"
                 android:layout_marginEnd="16dp"
                 android:layout_marginRight="16dp"
-                android:orientation="vertical"
-                android:background="@color/floating"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/default_protocol_box"
                 app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent">
+                app:layout_constraintBottom_toBottomOf="parent"
+                style="?attr/materialCardViewFilledStyle"
+                app:cardBackgroundColor="@color/floating">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:padding="16dp"
+                android:orientation="vertical">
 
             <ImageView
                     android:id="@+id/default_server_icon"
@@ -278,7 +313,7 @@
                     android:scrollbars="horizontal"
                     android:singleLine="true"
                     android:text="@string/unknown_server"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Large"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                     android:textIsSelectable="true"
                     android:focusable="false"
                     tools:text="very:long:addr:goes:here"/>
@@ -288,7 +323,8 @@
                     android:layout_height="wrap_content"
                     android:minLines="2"
                     android:text="@string/default_server_label"/>
-        </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 

@@ -17,7 +17,7 @@
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
               android:id="@+id/intro_headline"
               tools:text="@string/intro_details_headline"
-              android:textAppearance="@style/TextAppearance.AppCompat.Large"
+              android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
               android:paddingTop="16dp" android:paddingBottom="16dp"/>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
               android:id="@+id/intro_body"

@@ -26,6 +26,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.card.MaterialCardView;
 import app.intra.R;
 import app.intra.net.dns.DnsPacket;
 import app.intra.sys.firebase.LogWrapper;
@@ -111,7 +112,7 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private RecyclerAdapter.Transaction transaction;
 
     // Overall view
-    private final View rowView;
+    private final MaterialCardView rowView;
 
     // Contents of the condensed view
     private final TextView hostnameView;
@@ -130,7 +131,7 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     TransactionViewHolder(View v) {
       super(v);
 
-      rowView = v;
+      rowView = (MaterialCardView) v;
 
       hostnameView = v.findViewById(R.id.hostname);
       timeView = v.findViewById(R.id.response_time);
@@ -150,7 +151,7 @@ public class RecyclerAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     private void setExpanded(boolean expanded) {
       detailsView.setVisibility(expanded ? View.VISIBLE : View.GONE);
-      rowView.setBackgroundColor(expanded ? expandedColor : condensedColor);
+      rowView.setCardBackgroundColor(expanded ? expandedColor : condensedColor);
       expandButton.setChecked(expanded);
 
       if (expanded) {

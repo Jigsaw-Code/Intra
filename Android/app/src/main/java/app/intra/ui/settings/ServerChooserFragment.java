@@ -25,16 +25,16 @@ import android.text.style.URLSpan;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.AdapterView.OnItemSelectedListener;
+import android.widget.AdapterView.OnItemClickListener;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.RadioGroup;
-import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.preference.PreferenceDialogFragmentCompat;
 import app.intra.R;
 import app.intra.sys.PersistentState;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Arrays;
@@ -45,11 +45,15 @@ import java.util.Arrays;
 
 public class ServerChooserFragment extends PreferenceDialogFragmentCompat
     implements RadioGroup.OnCheckedChangeListener, TextWatcher, EditText.OnEditorActionListener,
-    OnItemSelectedListener {
+    OnItemClickListener {
+    private static final String SELECTED_KEY = "selected_server";
     private RadioGroup buttons = null;
 
     // Builtin servers
-    private Spinner spinner = null;
+    private MaterialAutoCompleteTextView spinner = null;
+    private View spinnerLayout = null;
+    private View customServerLayout = null;
+    private int selectedServer = 0;
     private TextView description = null;
     private TextView serverWebsite = null;
 
@@ -76,14 +80,15 @@ public class ServerChooserFragment extends PreferenceDialogFragmentCompat
             return customServerUrl.getText().toString();
         }
 
-        return urls[spinner.getSelectedItemPosition()];
+        return urls[selectedServer];
     }
 
     private void updateUI() {
         int checkedId = buttons.getCheckedRadioButtonId();
         boolean custom = checkedId == R.id.pref_server_custom;
+        customServerLayout.setEnabled(custom);
         customServerUrl.setEnabled(custom);
-        spinner.setEnabled(!custom);
+        spinnerLayout.setEnabled(!custom);
         description.setEnabled(!custom);
         serverWebsite.setEnabled(!custom);
         if (custom) {
@@ -141,11 +146,12 @@ public class ServerChooserFragment extends PreferenceDialogFragmentCompat
     }
 
     @Override
-    public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
+    public void onItemClick(AdapterView<?> adapterView, View view, int i, long l) {
         onBuiltinServerSelected(i);
     }
 
     private void onBuiltinServerSelected(int i) {
+        selectedServer = i;
         description.setText(descriptions[i]);
 
         // Update website text with a link pointing to the correct website.
@@ -171,11 +177,6 @@ public class ServerChooserFragment extends PreferenceDialogFragmentCompat
     }
 
     @Override
-    public void onNothingSelected(AdapterView<?> adapterView) {
-        updateUI();
-    }
-
-    @Override
     protected void onBindDialogView(View view) {
         super.onBindDialogView(view);
         ServerChooser preference = (ServerChooser) getPreference();
@@ -187,6 +188,8 @@ public class ServerChooserFragment extends PreferenceDialogFragmentCompat
 
         buttons = view.findViewById(R.id.pref_server_radio_group);
         spinner = view.findViewById(R.id.builtin_server_spinner);
+        spinnerLayout = view.findViewById(R.id.builtin_server_layout);
+        customServerLayout = view.findViewById(R.id.custom_server_layout);
         description = view.findViewById(R.id.server_description);
         serverWebsite = view.findViewById(R.id.server_website);
         customServerUrl = view.findViewById(R.id.custom_server_url);
@@ -196,18 +199,20 @@ public class ServerChooserFragment extends PreferenceDialogFragmentCompat
         serverWebsite.setMovementMethod(LinkMovementMethod.getInstance());
 
         // Check if we are using one of the built-in servers.
+        selectedServer = 0;
         String expanded = PersistentState.expandUrl(getContext(), url);
         int index = Arrays.asList(urls).indexOf(expanded);
         if (index >= 0) {
             buttons.check(R.id.pref_server_builtin);
-            spinner.setSelection(index);
-            onBuiltinServerSelected(index);
+            selectedServer = index;
         } else {
             buttons.check(R.id.pref_server_custom);
             customServerUrl.setText(url);
         }
+        spinner.setText(getResources().getStringArray(R.array.names)[selectedServer], false);
+        onBuiltinServerSelected(selectedServer);
         buttons.setOnCheckedChangeListener(this);
-        spinner.setOnItemSelectedListener(this);
+        spinner.setOnItemClickListener(this);
         customServerUrl.addTextChangedListener(this);
         customServerUrl.setOnEditorActionListener(this);
         updateUI();
@@ -225,8 +230,19 @@ public class ServerChooserFragment extends PreferenceDialogFragmentCompat
     }
 
     @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(SELECTED_KEY, selectedServer);
+    }
+
+    @Override
     public void onViewStateRestored(Bundle savedInstanceState) {
         super.onViewStateRestored(savedInstanceState);
+        if (savedInstanceState != null) {
+            int index = savedInstanceState.getInt(SELECTED_KEY, selectedServer);
+            spinner.setText(getResources().getStringArray(R.array.names)[index], false);
+            onBuiltinServerSelected(index);
+        }
         updateUI();
     }
 

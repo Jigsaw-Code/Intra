@@ -22,7 +22,7 @@
       android:layout_height="wrap_content"
       android:paddingTop="16dp"
       android:paddingBottom="16dp"
-      android:textAppearance="@style/TextAppearance.AppCompat.Large"
+      android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
       tools:text="@string/transport_headline"/>
   <TextView
       android:id="@+id/info_body"

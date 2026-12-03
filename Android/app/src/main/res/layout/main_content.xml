@@ -43,7 +43,7 @@
             tools:text="@string/indicator_on"
             android:textColor="@color/indicator"/>
 
-    <com.google.android.material.switchmaterial.SwitchMaterial
+    <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/dns_switch" android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="32dp"
@@ -104,22 +104,22 @@
             android:layout_height="wrap_content"/>
   </androidx.constraintlayout.widget.ConstraintLayout>
 
-  <View
+  <com.google.android.material.divider.MaterialDivider
       android:layout_width="fill_parent"
-      android:layout_height="2dip"
-      android:layout_marginBottom="16dp"
-      android:background="#FF000000"/>
+      android:layout_height="wrap_content"
+      android:layout_marginBottom="16dp"/>
 
   <include layout="@layout/system_details"/>
-  <View
+  <com.google.android.material.divider.MaterialDivider
       android:layout_width="match_parent"
-      android:layout_height="2dip"
+      android:layout_height="wrap_content"
       android:layout_marginBottom="16dp"
-      android:layout_marginTop="16dp"
-      android:background="#FF000000"/>
+      android:layout_marginTop="16dp"/>
 
-  <CheckBox
+  <com.google.android.material.checkbox.MaterialCheckBox
       android:id="@+id/show_history"
+      android:layout_marginStart="16dp"
+      android:layout_marginEnd="16dp"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
       android:layout_marginBottom="16dp"

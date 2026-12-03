@@ -83,7 +83,7 @@ import app.intra.sys.firebase.RemoteConfig;
 import app.intra.ui.settings.ServerApprovalDialogFragment;
 import app.intra.ui.settings.SettingsFragment;
 import com.google.android.material.navigation.NavigationView;
-import com.google.android.material.switchmaterial.SwitchMaterial;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -217,9 +217,11 @@ public class MainActivity extends AppCompatActivity
         // non-transitive R classes they are not part of app.intra.R.
         if (itemId == androidx.appcompat.R.id.up || itemId == androidx.appcompat.R.id.home) {
           chooseView(R.id.frame_main);
+          item.setChecked(true);
           return true;
         } else if (itemId == R.id.settings) {
           chooseView(R.id.settings);
+          item.setChecked(true);
           return true;
         } else if (itemId == R.id.support) {
           openUrl("https://support.getintra.org/");
@@ -272,7 +274,7 @@ public class MainActivity extends AppCompatActivity
         false);
 
     // Set up the main UI
-    final SwitchMaterial switchButton = controlView.findViewById(R.id.dns_switch);
+    final MaterialSwitch switchButton = controlView.findViewById(R.id.dns_switch);
     switchButton.setOnCheckedChangeListener(
         new CompoundButton.OnCheckedChangeListener() {
           @Override
@@ -616,7 +618,7 @@ public class MainActivity extends AppCompatActivity
     VpnState status = VpnController.getInstance().getState(this);
 
     // Change switch-button state
-    final SwitchMaterial switchButton = controlView.findViewById(R.id.dns_switch);
+    final MaterialSwitch switchButton = controlView.findViewById(R.id.dns_switch);
     switchButton.setChecked(status.activationRequested);
 
     // Change indicator text
