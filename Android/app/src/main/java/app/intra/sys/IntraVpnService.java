@@ -79,13 +79,13 @@ public class IntraVpnService extends VpnService implements NetworkListener,
   private NetworkManager networkManager;
 
   // The state of the device's network access, recording the latest update from networkManager.
-  private boolean networkConnected = false;
+  private volatile boolean networkConnected = false;
 
   // The VPN adapter runs within this service and is responsible for establishing the VPN and
   // passing packets to the network.  vpnAdapter is only null before startup and after shutdown,
   // but it may be atomically replaced by restartVpn().
   @GuardedBy("vpnController")
-  private GoVpnAdapter vpnAdapter = null;
+  private volatile GoVpnAdapter vpnAdapter = null;
 
   // The URL of the DNS server.  null and "" are special values indicating the default server.
   // This value can change if the user changes their configuration after starting the VPN.
@@ -207,10 +207,9 @@ public class IntraVpnService extends VpnService implements NetworkListener,
 
   @WorkerThread
   private void updateServerConnection() {
-    synchronized (vpnController) {
-      if (vpnAdapter != null) {
-        vpnAdapter.updateDohUrl();
-      }
+    final GoVpnAdapter adapter = vpnAdapter;
+    if (adapter != null) {
+      adapter.updateDohUrl();
     }
   }
 
@@ -221,6 +220,7 @@ public class IntraVpnService extends VpnService implements NetworkListener,
    */
   @WorkerThread
   private void startVpn() {
+    final GoVpnAdapter adapter;
     synchronized (vpnController) {
       if (vpnAdapter != null) {
         return;
@@ -233,6 +233,10 @@ public class IntraVpnService extends VpnService implements NetworkListener,
         LogWrapper.log(Log.WARN, LOG_TAG, "Failed to startVpn VPN adapter");
         stopSelf();
       }
+      adapter = vpnAdapter;
+    }
+    if (adapter != null) {
+      adapter.start();
     }
   }
 
@@ -243,7 +247,7 @@ public class IntraVpnService extends VpnService implements NetworkListener,
       vpnAdapter = makeVpnAdapter();
       oldAdapter.close();
       if (vpnAdapter != null) {
-        vpnAdapter.start();
+        new Thread(vpnAdapter::start, "startVpn-restart").start();
       } else {
         LogWrapper.log(Log.WARN, LOG_TAG, "Restart failed");
       }
@@ -329,7 +333,6 @@ public class IntraVpnService extends VpnService implements NetworkListener,
         LogWrapper.log(Log.INFO, LOG_TAG, "Starting VPN adapter");
         vpnAdapter = makeVpnAdapter();
         if (vpnAdapter != null) {
-          vpnAdapter.start();
           analytics.logStartVPN(vpnAdapter.getClass().getSimpleName());
         } else {
           LogWrapper.log(Log.ERROR, LOG_TAG, "Failed to start VPN adapter!");

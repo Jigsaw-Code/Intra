@@ -145,7 +145,7 @@ func (req *dohPacketReqSender) WriteTo(p []byte, destination netip.AddrPort) (in
 func (resp *dohPacketRespReceiver) Close() error {
 	if resp.listener != nil {
 		resp.listener.OnUDPSocketClosed(&UDPSocketSummary{
-			Duration:      int32(time.Since(resp.stats.start)),
+			Duration:      int32(time.Since(resp.stats.start).Seconds()),
 			UploadBytes:   resp.stats.upload.Load(),
 			DownloadBytes: resp.stats.download.Load(),
 		})

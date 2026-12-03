@@ -20,7 +20,10 @@ import (
 	"math/rand"
 	"net"
 	"sync"
+	"time"
 )
+
+const lookupTimeout = 5 * time.Second
 
 // IPMap maps hostnames to IPSets.
 type IPMap interface {
@@ -101,7 +104,9 @@ func (s *IPSet) add(ip net.IP) {
 // The hostname can be a domain name or an IP address.
 func (s *IPSet) Add(hostname string) {
 	// Don't hold the ipMap lock during blocking I/O.
-	resolved, err := s.r.LookupIPAddr(context.TODO(), hostname)
+	ctx, cancel := context.WithTimeout(context.Background(), lookupTimeout)
+	defer cancel()
+	resolved, err := s.r.LookupIPAddr(ctx, hostname)
 	if err != nil {
 		logging.Warnf("Failed to resolve %s: %v", hostname, err)
 	}

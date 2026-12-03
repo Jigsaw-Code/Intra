@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
 import app.intra.R;
 import app.intra.sys.CountryCode;
 import app.intra.sys.IntraVpnService;
@@ -89,7 +90,8 @@ public class GoVpnAdapter {
 
   // The Intra session object from go-tun2socks.  Initially null.
   private Session session;
-  private GoIntraListener listener;
+  private final GoIntraListener listener;
+  private final AtomicInteger latestUpdate = new AtomicInteger();
 
   public static GoVpnAdapter establish(@NonNull IntraVpnService vpnService) {
     ParcelFileDescriptor tunFd = establishVpn(vpnService);
@@ -102,34 +104,21 @@ public class GoVpnAdapter {
   private GoVpnAdapter(IntraVpnService vpnService, ParcelFileDescriptor tunFd) {
     this.vpnService = vpnService;
     this.tunFd = tunFd;
+    this.listener = new GoIntraListener(vpnService);
   }
 
-  public synchronized void start() {
-    connectTunnel();
+  public void start() {
+    updateDohUrl();
   }
 
-  private void connectTunnel() {
-    if (session != null) {
-      return;
-    }
+  private void connectTunnel(DoHServer server) throws Exception {
     // VPN parameters
     final String fakeDns = FAKE_DNS_IP + ":" + DNS_DEFAULT_PORT;
 
-    // Strip leading "/" from ip:port string.
-    listener = new GoIntraListener(vpnService);
-    String dohURL = PersistentState.getServerUrl(vpnService);
-
-    try {
-      LogWrapper.log(Log.INFO, LOG_TAG, "Starting go-tun2socks");
-      DoHServer server = makeDoHServer(dohURL);
-      // connectIntraTunnel makes a copy of the file descriptor.
-      session = Backend.connectSession(tunFd.getFd(), fakeDns,
-          server, getProtector(), listener);
-    } catch (Exception e) {
-      LogWrapper.logException(e);
-      VpnController.getInstance().onConnectionStateChanged(vpnService, IntraVpnService.State.FAILING);
-      return;
-    }
+    LogWrapper.log(Log.INFO, LOG_TAG, "Starting go-tun2socks");
+    // connectIntraTunnel makes a copy of the file descriptor.
+    session = Backend.connectSession(tunFd.getFd(), fakeDns,
+        server, getProtector(), listener);
 
     if (RemoteConfig.getChoirEnabled()) {
       enableChoir();
@@ -220,32 +209,42 @@ public class GoVpnAdapter {
   }
 
   /**
-   * Updates the DOH server URL for the VPN.  If Go-DoH is enabled, DNS queries will be handled in
-   * Go, and will not use the Java DoH implementation.  If Go-DoH is not enabled, this method
-   * has no effect.
+   * Updates the DOH server URL for the VPN.  This performs network activity, so it must not run on
+   * the main thread or while holding the VpnController lock.
    */
-  public synchronized void updateDohUrl() {
-    if (tunFd == null) {
-      // Adapter is closed.
-      return;
-    }
-    if (session == null) {
-      // Attempt to re-create the tunnel.  Creation may have failed originally because the DoH
-      // server could not be reached.  This will update the DoH URL as well.
-      connectTunnel();
-      return;
-    }
-    // Overwrite the DoH Transport with a new one, even if the URL has not changed.  This function
-    // is called on network changes, and it's important to switch to a fresh transport because the
-    // old transport may be using sockets on a deleted interface, which may block until they time
-    // out.
-    String url = PersistentState.getServerUrl(vpnService);
+  public void updateDohUrl() {
+    int update = latestUpdate.incrementAndGet();
+    DoHServer server = null;
+    Exception failure = null;
     try {
-      session.setDoHServer(makeDoHServer(url));
+      server = makeDoHServer(PersistentState.getServerUrl(vpnService));
     } catch (Exception e) {
-      LogWrapper.logException(e);
-      session.disconnect();
-      session = null;
+      failure = e;
+    }
+
+    synchronized (this) {
+      if (tunFd == null || update != latestUpdate.get()) {
+        return;
+      }
+      if (failure == null) {
+        try {
+          if (session == null) {
+            connectTunnel(server);
+          } else {
+            session.setDoHServer(server);
+          }
+        } catch (Exception e) {
+          failure = e;
+        }
+      }
+      if (failure != null && session != null) {
+        session.disconnect();
+        session = null;
+      }
+    }
+
+    if (failure != null) {
+      LogWrapper.logException(failure);
       VpnController.getInstance().onConnectionStateChanged(vpnService, IntraVpnService.State.FAILING);
     }
   }

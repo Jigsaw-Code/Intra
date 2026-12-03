@@ -59,6 +59,8 @@ type tcpWrapConn struct {
 
 	wg           *sync.WaitGroup
 	rDone, wDone atomic.Bool
+	upload       atomic.Int64
+	download     atomic.Int64
 
 	beginTime time.Time
 	stats     *TCPSocketSummary
@@ -81,7 +83,9 @@ func makeTCPWrapConn(c transport.StreamConn, stats *TCPSocketSummary, listener T
 	conn.wg.Add(2)
 	go func() {
 		conn.wg.Wait()
-		conn.stats.Duration = int32(time.Since(conn.beginTime))
+		conn.stats.DownloadBytes = conn.download.Load()
+		conn.stats.UploadBytes = conn.upload.Load()
+		conn.stats.Duration = int32(time.Since(conn.beginTime).Seconds())
 		if conn.listener != nil {
 			conn.listener.OnTCPSocketClosed(conn.stats)
 		}
@@ -111,28 +115,28 @@ func (conn *tcpWrapConn) CloseWrite() error {
 
 func (conn *tcpWrapConn) Read(b []byte) (n int, err error) {
 	defer func() {
-		conn.stats.DownloadBytes += int64(n)
+		conn.download.Add(int64(n))
 	}()
 	return conn.StreamConn.Read(b)
 }
 
 func (conn *tcpWrapConn) WriteTo(w io.Writer) (n int64, err error) {
 	defer func() {
-		conn.stats.DownloadBytes += n
+		conn.download.Add(n)
 	}()
 	return io.Copy(w, conn.StreamConn)
 }
 
 func (conn *tcpWrapConn) Write(b []byte) (n int, err error) {
 	defer func() {
-		conn.stats.UploadBytes += int64(n)
+		conn.upload.Add(int64(n))
 	}()
 	return conn.StreamConn.Write(b)
 }
 
 func (conn *tcpWrapConn) ReadFrom(r io.Reader) (n int64, err error) {
 	defer func() {
-		conn.stats.UploadBytes += n
+		conn.upload.Add(n)
 	}()
 	return io.Copy(conn.StreamConn, r)
 }

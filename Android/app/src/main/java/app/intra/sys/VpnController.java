@@ -37,7 +37,7 @@ public class VpnController {
     return dnsVpnServiceState;
   }
 
-  private IntraVpnService intraVpnService = null;
+  private volatile IntraVpnService intraVpnService = null;
   private IntraVpnService.State connectionState = null;
   private QueryTracker tracker = null;
 

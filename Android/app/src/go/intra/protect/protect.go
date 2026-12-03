@@ -22,6 +22,7 @@ import (
 	"net"
 	"strings"
 	"syscall"
+	"time"
 )
 
 // Protector provides the ability to bypass a VPN on Android, pre-Lollipop.
@@ -38,6 +39,8 @@ type Protector interface {
 	// A comma-separated list is used because Gomobile cannot bind []string.
 	GetResolvers() string
 }
+
+const dialTimeout = 10 * time.Second
 
 func makeControl(p Protector) func(string, string, syscall.RawConn) error {
 	return func(network, address string, c syscall.RawConn) error {
@@ -94,9 +97,10 @@ func replaceIP(addr string, ips []string) (string, error) {
 // any public field except Control and Resolver, which are both populated.
 func MakeDialer(p Protector) *net.Dialer {
 	if p == nil {
-		return &net.Dialer{}
+		return &net.Dialer{Timeout: dialTimeout}
 	}
 	d := &net.Dialer{
+		Timeout: dialTimeout,
 		Control: makeControl(p),
 	}
 	resolverDialer := func(ctx context.Context, network, address string) (net.Conn, error) {
