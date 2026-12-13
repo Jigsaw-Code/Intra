@@ -59,10 +59,19 @@ android {
         // Firebase Crashlytics requires SDK version 16.
         minSdkVersion ANDROID_MIN_SDK_VERSION as int
         targetSdkVersion ANDROID_TARGET_SDK_VERSION as int
-        versionCode 72
-        versionName "1.4.1"
+        versionCode 75
+        versionName "1.5.1"
         vectorDrawables.useSupportLibrary = true
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures {
+        // LogWrapper reads BuildConfig.DEBUG.  AGP 9 removed the
+        // android.defaults.buildfeatures.buildconfig property, so this must be
+        // requested per-module now.
+        buildConfig = true
+        // The build types below declare the FIREBASE_ENABLED resValue, which
+        // AGP 9 likewise requires to be enabled explicitly.
+        resValues = true
     }
     lintOptions {
         // Ignore lint errors that we believe are safe to ignore.
@@ -122,7 +131,7 @@ dependencies {
     androidTestImplementation 'androidx.annotation:annotation:1.3.0'
     androidTestImplementation 'androidx.test:runner:1.4.0'
     // UI libraries.
-    implementation 'androidx.appcompat:appcompat:1.4.0'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
     implementation 'com.google.android.material:material:1.4.0'
     implementation 'androidx.preference:preference:1.1.1'
     implementation 'androidx.recyclerview:recyclerview:1.2.1'
@@ -131,8 +140,8 @@ dependencies {
     // For Firebase Analytics, etc.
     implementation 'com.google.firebase:firebase-analytics:19.0.2'  // Last version for API <19
     implementation 'com.google.firebase:firebase-perf:20.0.4'
-    implementation 'com.google.firebase:firebase-crashlytics:18.2.6'
-    implementation 'com.google.firebase:firebase-crashlytics-ndk:18.2.6'
+    implementation 'com.google.firebase:firebase-crashlytics:19.0.2'
+    implementation 'com.google.firebase:firebase-crashlytics-ndk:19.0.2'
     implementation 'com.google.firebase:firebase-config:21.0.1'
 
     // Go backend (use fileTree instead of files to prevent Android Studio sync errors)
@@ -155,13 +164,20 @@ tasks.register('compileGoBackend', Exec) {
     outputs.file(goBackendAAR)
 
     environment 'GOTOOLCHAIN', goToolchain
-    environment 'ANDROID_HOME', android.sdkDirectory
+    // AGP 9 removed android.sdkDirectory; the SDK location is now exposed as a
+    // provider on the androidComponents extension.
+    environment 'ANDROID_HOME', androidComponents.sdkComponents.sdkDirectory.get().asFile
     environment 'PATH', goBuildDir.getPath() +
                         System.getProperty('path.separator') +
                         System.getenv('PATH')
 
     commandLine(goMobileExecutable, 'bind',
-                '-ldflags=-s -w',
+                // -s -w: Omit symbol table and debug info to reduce binary size.
+                // -extldflags: Pass flags to the external linker (e.g., Clang):
+                //   * -Wl: Pass the subsequent option to the linker.
+                //   * -z: Pass a keyword option to the linker.
+                //   * max-page-size=16384: Align ELF to 16KB page for Android 15+.
+                '-ldflags=-s -w -extldflags=-Wl,-z,max-page-size=16384',
                 '-target=android',
                 "-androidapi=${android.defaultConfig.minSdk}",
                 '-o', goBackendAAR,

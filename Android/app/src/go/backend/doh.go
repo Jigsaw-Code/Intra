@@ -104,13 +104,19 @@ type DoHListener interface {
 	OnResponse(DoHQueryToken, *DoHQuerySumary)
 }
 
+// DoHStatus is an integer representing the status of a DoH transaction.
+type DoHStatus = int
+
+// gomobile bind does not support exporting constants defined with type aliases
+// under Go 1.23+. We use basic 'int' type here as a workaround.
+// See: https://github.com/golang/go/issues/71827
 const (
-	DoHStatusComplete      = doh.Complete      // Transaction completed successfully
-	DoHStatusSendFailed    = doh.SendFailed    // Failed to send query
-	DoHStatusHTTPError     = doh.HTTPError     // Got a non-200 HTTP status
-	DoHStatusBadQuery      = doh.BadQuery      // Malformed input
-	DoHStatusBadResponse   = doh.BadResponse   // Response was invalid
-	DoHStatusInternalError = doh.InternalError // This should never happen
+	DoHStatusComplete      int = doh.Complete      // Transaction completed successfully
+	DoHStatusSendFailed    int = doh.SendFailed    // Failed to send query
+	DoHStatusHTTPError     int = doh.HTTPError     // Got a non-200 HTTP status
+	DoHStatusBadQuery      int = doh.BadQuery      // Malformed input
+	DoHStatusBadResponse   int = doh.BadResponse   // Response was invalid
+	DoHStatusInternalError int = doh.InternalError // This should never happen
 )
 
 // DoHQuerySumary is the summary of a DNS transaction.
@@ -119,12 +125,12 @@ type DoHQuerySumary struct {
 	summ *doh.Summary
 }
 
-func (q DoHQuerySumary) GetQuery() []byte    { return q.summ.Query }
-func (q DoHQuerySumary) GetResponse() []byte { return q.summ.Response }
-func (q DoHQuerySumary) GetServer() string   { return q.summ.Server }
-func (q DoHQuerySumary) GetStatus() int      { return q.summ.Status }
-func (q DoHQuerySumary) GetHTTPStatus() int  { return q.summ.HTTPStatus }
-func (q DoHQuerySumary) GetLatency() float64 { return q.summ.Latency }
+func (q DoHQuerySumary) GetQuery() []byte     { return q.summ.Query }
+func (q DoHQuerySumary) GetResponse() []byte  { return q.summ.Response }
+func (q DoHQuerySumary) GetServer() string    { return q.summ.Server }
+func (q DoHQuerySumary) GetStatus() DoHStatus { return q.summ.Status }
+func (q DoHQuerySumary) GetHTTPStatus() int   { return q.summ.HTTPStatus }
+func (q DoHQuerySumary) GetLatency() float64  { return q.summ.Latency }
 
 // dohListenerAdapter is an adapter for the internal [doh.Listener].
 type dohListenerAdapter struct {

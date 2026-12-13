@@ -19,7 +19,7 @@ import (
 
 	"localhost/Intra/Android/app/src/go/logging"
 
-	"github.com/Jigsaw-Code/outline-sdk/network"
+	"golang.getoutline.org/sdk/network"
 )
 
 func newTunnelEngine(ctx context.Context, sd *intraStreamDialer, pp *intraPacketProxy) (network.IPDevice, error) {
