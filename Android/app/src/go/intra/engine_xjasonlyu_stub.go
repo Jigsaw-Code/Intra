@@ -20,7 +20,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/Jigsaw-Code/outline-sdk/network"
+	"golang.getoutline.org/sdk/network"
 )
 
 func newXJasonlyuEngine(context.Context, *intraStreamDialer, *intraPacketProxy) (network.IPDevice, error) {

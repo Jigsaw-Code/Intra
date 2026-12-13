@@ -19,7 +19,7 @@ package intra
 import (
 	"errors"
 
-	"github.com/Jigsaw-Code/outline-sdk/network"
+	"golang.getoutline.org/sdk/network"
 )
 
 func newLWIPTunnelEngine(*intraStreamDialer, *intraPacketProxy) (network.IPDevice, error) {
