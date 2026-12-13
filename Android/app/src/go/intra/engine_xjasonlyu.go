@@ -27,12 +27,12 @@ import (
 
 	"localhost/Intra/Android/app/src/go/logging"
 
-	"golang.getoutline.org/sdk/network"
-	"golang.getoutline.org/sdk/transport"
 	"github.com/xjasonlyu/tun2socks/v2/buffer"
 	"github.com/xjasonlyu/tun2socks/v2/core"
 	"github.com/xjasonlyu/tun2socks/v2/core/adapter"
 	"github.com/xjasonlyu/tun2socks/v2/core/device/iobased"
+	"golang.getoutline.org/sdk/network"
+	"golang.getoutline.org/sdk/transport"
 	"gvisor.dev/gvisor/pkg/tcpip"
 )
 
@@ -91,7 +91,7 @@ func (e *xjasonlyuEngine) handleTCP(conn adapter.TCPConn) {
 		return
 	}
 
-	remoteConn, err := e.sd.Dial(e.ctx, dest.String())
+	remoteConn, err := e.sd.DialStream(e.ctx, dest.String())
 	if err != nil {
 		logging.Warn("xjasonlyu TCP dial failed", "dest", dest.String(), "error", err)
 		return
